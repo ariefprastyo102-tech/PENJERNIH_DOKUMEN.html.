@@ -1,100 +1,16 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#ffffff">
-<title>PENJERNIH & KETIK ULANG DOKUMEN</title>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#172235;font-family:Arial,sans-serif}
-header{background:#fff;border-bottom:1px solid #dce3eb;padding:18px 16px}header h1{font-size:20px;margin:0}header p{font-size:13px;color:#64748b;margin:7px 0 0;line-height:1.5}
-main{max-width:1100px;margin:20px auto;padding:0 14px 30px}.panel{background:#fff;border:1px solid #dce3eb;border-radius:13px;padding:17px;margin-bottom:14px}
-.upload{display:block;border:2px dashed #b8c6d8;border-radius:11px;padding:25px 12px;text-align:center;cursor:pointer;background:#fff}
-.upload strong{display:block;font-size:15px;margin-bottom:7px}.upload span{font-size:12px;color:#64748b}.upload input{display:none}
-button{border:0;border-radius:9px;padding:12px 15px;font-weight:bold;font-size:13px;cursor:pointer}
-button:disabled{opacity:.45;cursor:not-allowed}.primary{width:100%;margin-top:12px;background:#1769d2;color:white}.green{background:#137b49;color:#fff}.light{background:#e9eef5;color:#243449}
-#status{font-size:13px;color:#526174;line-height:1.5;text-align:center;margin:12px 0 0;min-height:20px}
-.progress{height:6px;background:#e8edf3;border-radius:9px;overflow:hidden;margin-top:8px;display:none}.progress i{display:block;width:0;height:100%;background:#1769d2;transition:width .2s}
-h2{font-size:15px;margin:0 0 12px}.twocol{display:grid;grid-template-columns:1fr 1fr;gap:13px}.view{border:1px solid #e0e6ed;border-radius:10px;padding:12px;min-width:0}.view img{display:block;width:100%;height:auto;max-height:600px;object-fit:contain;background:#f5f5f5}.paper{background:#fff;border:1px solid #d5dbe3;min-height:360px;padding:25px 22px;color:#111;box-shadow:0 2px 8px #0000000b;overflow-wrap:anywhere}
-.paper pre{font-family:Arial,sans-serif;font-size:14px;line-height:1.55;white-space:pre-wrap;margin:0}
-textarea{width:100%;min-height:260px;border:1px solid #cbd5e1;border-radius:9px;padding:12px;font:14px/1.55 Arial,sans-serif;resize:vertical;color:#172235}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.actions button{flex:1;min-width:135px}
-.small{font-size:12px;color:#64748b;line-height:1.55;margin:10px 0 0}.hidden{display:none!important}
-@media(max-width:700px){.twocol{grid-template-columns:1fr}.panel{padding:14px}.paper{min-height:280px}}
-@media print{body{background:white}header,.upload,.no-print,#editorPanel,#sourcePanel{display:none!important}main{margin:0;padding:0}.panel{border:0;padding:0}.twocol{display:block}.view:first-child{display:none}.paper{border:0;box-shadow:none;padding:12mm;min-height:0}.paper pre{font-size:11pt}}
-</style>
-</head>
-<body>
-<header><h1>PENJERNIH & KETIK ULANG DOKUMEN</h1><p>Simpan foto asli, baca tulisan dengan OCR, lalu edit dan susun ulang hasilnya pada halaman putih.</p></header>
-<main>
-<section class="panel no-print">
-<label class="upload" for="file"><strong>PILIH FOTO DOKUMEN</strong><span>JPG, PNG, atau foto dari kamera perangkat</span><input id="file" type="file" accept="image/*"></label>
-<button id="read" class="primary" disabled>BACA & KETIK ULANG OTOMATIS</button>
-<div class="progress" id="progress"><i id="bar"></i></div><div id="status">Belum ada foto dipilih.</div>
-<p class="small">Pembacaan berjalan di browser. Pertama kali digunakan, perangkat perlu mengunduh data bahasa OCR sehingga proses bisa sedikit lebih lama. Pilih Bahasa Indonesia; hasil angka dan tabel tetap perlu diperiksa.</p>
-</section>
-<section class="panel hidden" id="sourcePanel">
-<h2>PERBANDINGAN DOKUMEN</h2>
-<div class="twocol">
-<div class="view"><h2>ASLI</h2><img id="original" alt="Foto dokumen asli"></div>
-<div class="view"><h2>HASIL KETIK ULANG</h2><div class="paper"><pre id="previewText">Hasil OCR akan tampil di sini.</pre></div></div>
-</div>
-<div class="actions no-print"><button class="light" id="saveOriginal">SIMPAN FOTO ASLI</button><button class="green" id="print">CETAK / SIMPAN PDF</button><button class="green" id="saveJpg">SIMPAN HASIL JPG</button></div>
-</section>
-<section class="panel hidden no-print" id="editorPanel">
-<h2>KOREKSI TEKS HASIL OCR</h2>
-<textarea id="text" spellcheck="false" placeholder="Teks hasil pembacaan akan muncul di sini..."></textarea>
-<div class="actions"><button class="primary" id="update">PERBARUI PRATINJAU</button><button class="light" id="saveTxt">SIMPAN TEKS TXT</button></div>
-<p class="small">Kamu bisa membetulkan kata, angka, nama, dan baris tabel secara manual. Tata letak hasil ketik ulang berupa teks rapi; format tabel/kolom yang rumit mungkin perlu dirapikan sendiri.</p>
-</section>
-</main>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PENJERNIH DOKUMEN</title><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script><style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#182333;font:14px Arial}header,.panel{background:white;padding:17px;border:1px solid #dce3eb;border-radius:12px;margin:14px auto;max-width:1100px}header{border-radius:0;margin:0;max-width:none}h1{font-size:20px;margin:0}h2{font-size:15px}.muted{color:#64748b;font-size:12px;line-height:1.5}label{display:block;border:2px dashed #b8c6d8;border-radius:10px;padding:24px;text-align:center;cursor:pointer}input{display:none}button{border:0;border-radius:8px;padding:12px;font-weight:bold;cursor:pointer;margin-top:10px}.primary{width:100%;background:#1769d2;color:white}.green{background:#147b49;color:white}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.view{border:1px solid #ddd;border-radius:8px;padding:10px;min-width:0}.view img,.view canvas{width:100%;height:auto;max-height:700px;object-fit:contain}textarea{width:100%;min-height:180px;padding:10px;font:13px Arial}.hidden{display:none}#status{text-align:center;color:#526174;margin:12px} @media(max-width:700px){.row{grid-template-columns:1fr}}@media print{header,.no-print,#source{display:none!important}.panel{border:0;margin:0;padding:0}#result{display:block!important}#out{width:100%;max-height:none}}
+</style></head><body><header><h1>PENJERNIH DOKUMEN</h1><p class="muted">Menyusun ulang tulisan berdasarkan koordinat aslinya.</p></header>
+<section class="panel no-print"><label for="file"><b>PILIH FOTO DOKUMEN</b><br><span class="muted">JPG atau PNG</span></label><input id="file" type="file" accept="image/*"><button id="go" class="primary" disabled>BANGUN ULANG DOKUMEN</button><div id="status">Belum ada foto.</div></section>
+<section class="panel hidden" id="compare"><h2>PERBANDINGAN</h2><div class="row"><div class="view" id="source"><h2>ASLI</h2><img id="original"></div><div class="view" id="result"><h2>HASIL REKONSTRUKSI</h2><canvas id="out"></canvas></div></div><button id="saveOriginal">SIMPAN FOTO ASLI</button><button class="green" id="save">SIMPAN HASIL JPG</button><button class="green" id="pdf">CETAK / SIMPAN PDF</button></section>
+<section class="panel hidden no-print" id="edit"><h2>KOREKSI TEKS (URUTAN OCR)</h2><textarea id="words"></textarea><br><button id="apply" class="primary">TERAPKAN KOREKSI</button><p class="muted">Koreksi diterapkan ke kotak-kotak kata sesuai urutan OCR. Jika jumlah kata berubah, posisi beberapa kata dapat bergeser. Periksa angka dan nomor dengan foto asli.</p></section>
 <script>
-const $=id=>document.getElementById(id);
-let file=null,originalUrl='',baseName='dokumen',ocrText='';
-$('file').addEventListener('change',()=>{
- const f=$('file').files[0];if(!f)return;
- if(!f.type.startsWith('image/')){alert('Pilih file gambar.');return}
- file=f;baseName=f.name.replace(/\.[^.]+$/,'')||'dokumen';
- if(originalUrl)URL.revokeObjectURL(originalUrl);
- originalUrl=URL.createObjectURL(f);$('original').src=originalUrl;
- $('sourcePanel').classList.remove('hidden');$('editorPanel').classList.add('hidden');
- $('read').disabled=false;$('status').textContent='Foto siap dibaca. Tekan tombol BACA & KETIK ULANG OTOMATIS.';
-});
-function updatePreview(){$('previewText').textContent=$('text').value}
-$('read').addEventListener('click',async()=>{
- if(!file)return;
- $('read').disabled=true;$('progress').style.display='block';$('bar').style.width='3%';
- $('status').textContent='Menyiapkan mesin OCR...';
- try{
-  const worker=await Tesseract.createWorker('ind+eng',1,{logger:m=>{
-   if(m.status==='recognizing text'){$('bar').style.width=Math.max(5,Math.round((m.progress||0)*100))+'%';$('status').textContent='Sedang membaca tulisan: '+Math.round((m.progress||0)*100)+'%';}
-   else if(m.status)$('status').textContent='OCR: '+m.status;
-  }});
-  const result=await worker.recognize(file);ocrText=(result.data.text||'').trim();
-  await worker.terminate();
-  $('text').value=ocrText;updatePreview();$('editorPanel').classList.remove('hidden');
-  $('status').textContent=ocrText?'Selesai membaca. Periksa dan koreksi teks sebelum menyimpan.':'Tulisan belum berhasil terbaca. Coba foto yang lebih terang dan fokus.';
-  $('bar').style.width='100%';
- }catch(err){console.error(err);$('status').textContent='OCR gagal dijalankan. Periksa koneksi internet lalu coba lagi.';alert('Gagal menjalankan OCR. Pastikan internet aktif untuk memuat mesin dan bahasa OCR.');}
- finally{$('read').disabled=false;setTimeout(()=>$('progress').style.display='none',900)}
-});
-$('update').addEventListener('click',()=>{updatePreview();$('status').textContent='Pratinjau diperbarui.'});
-$('saveOriginal').addEventListener('click',()=>{
- if(!file)return;const a=document.createElement('a');a.href=originalUrl;a.download=baseName+'_ASLI.'+(file.name.split('.').pop()||'jpg');a.click();
-});
-$('print').addEventListener('click',()=>{updatePreview();window.print()});
-$('saveTxt').addEventListener('click',()=>{
- const blob=new Blob([$('text').value],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=baseName+'_HASIL_KETIK_ULANG.txt';a.click();URL.revokeObjectURL(url);
-});
-$('saveJpg').addEventListener('click',()=>{
- const lines=$('text').value.replace(/\r/g,'').split('\n'),width=1240,pad=90,font=28,lineH=43;
- const probe=document.createElement('canvas').getContext('2d');probe.font=font+'px Arial';
- let wrapped=[];for(const line of lines){if(!line){wrapped.push('');continue}let words=line.split(/\s+/),cur='';for(const word of words){const test=cur?cur+' '+word:word;if(probe.measureText(test).width>width-pad*2&&cur){wrapped.push(cur);cur=word}else cur=test}wrapped.push(cur)}
- const height=Math.max(1600,pad*2+wrapped.length*lineH),c=document.createElement('canvas');c.width=width;c.height=height;
- const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,width,height);x.fillStyle='#111';x.font=font+'px Arial';x.textBaseline='top';
- wrapped.forEach((line,i)=>x.fillText(line,pad,pad+i*lineH));
- c.toBlob(blob=>{if(!blob)return;const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=baseName+'_HASIL_KETIK_ULANG.jpg';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)},'image/jpeg',.96);
-});
-</script>
-</body></html>
+const $=x=>document.getElementById(x);let f=null,url='',name='dokumen',W=0,H=0,items=[];
+$('file').onchange=()=>{f=$('file').files[0];if(!f)return;name=f.name.replace(/\.[^.]+$/,'');if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);$('original').src=url;$('go').disabled=false;$('status').textContent='Foto siap diproses.';$('compare').classList.add('hidden');$('edit').classList.add('hidden')};
+function render(tokens){const c=$('out'),x=c.getContext('2d'),sx=c.width/W,sy=c.height/H;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);let k=0;for(const q of items){let t=tokens?tokens[k]:q.text;k++;if(!t)continue;const b=q.bbox,ww=(b.x1-b.x0)*sx,hh=(b.y1-b.y0)*sy;let size=Math.max(7,hh*.84);x.font=size+'px "Times New Roman",serif';while(x.measureText(t).width>ww*1.04&&size>5){size-=.5;x.font=size+'px "Times New Roman",serif'}x.fillStyle='#111';x.textBaseline='alphabetic';x.fillText(t,b.x0*sx,(b.y0+hh/sy*.86)*sy,ww)}}
+$('go').onclick=async()=>{if(!f)return;$('go').disabled=true;$('status').textContent='Membaca tulisan beserta posisi setiap kata...';try{const im=new Image();im.src=url;await im.decode();W=im.naturalWidth;H=im.naturalHeight;const result=await Tesseract.recognize(f,'ind+eng',{logger:m=>{if(m.status==='recognizing text')$('status').textContent='Membaca dokumen '+Math.round(m.progress*100)+'%'}});items=(result.data.words||[]).filter(w=>w.text&&w.confidence>15);$('words').value=items.map(w=>w.text).join(' ');$('out').width=W*2;$('out').height=H*2;render();$('compare').classList.remove('hidden');$('edit').classList.remove('hidden');$('status').textContent='Selesai. '+items.length+' kata ditempatkan kembali sesuai koordinat OCR. Periksa hasilnya.'}catch(e){console.error(e);$('status').textContent='OCR gagal. Pastikan internet aktif lalu coba lagi.'}finally{$('go').disabled=false}};
+$('apply').onclick=()=>{render($('words').value.trim().split(/\s+/));$('status').textContent='Koreksi diterapkan. Periksa kembali dengan foto asli.'};
+$('saveOriginal').onclick=()=>{const a=document.createElement('a');a.href=url;a.download=name+'_ASLI.'+(f.name.split('.').pop()||'jpg');a.click()};
+$('save').onclick=()=>$('out').toBlob(b=>{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name+'_REKONSTRUKSI.jpg';a.click();setTimeout(()=>URL.revokeObjectURL(u),1200)},'image/jpeg',.98);
+$('pdf').onclick=()=>window.print();
+</script></body></html>
