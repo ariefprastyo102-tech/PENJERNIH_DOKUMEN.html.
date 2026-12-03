@@ -3,192 +3,118 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f3f6fa">
+<meta name="theme-color" content="#f4f7fb">
 <title>PENJERNIH DOKUMEN</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f3f6fa;color:#172235;font-family:Arial,sans-serif}
-header{background:#fff;border-bottom:1px solid #dce3eb;padding:20px}
-header h1{font-size:22px;margin:0}
-header p{font-size:14px;color:#64748b;margin:7px 0 0}
-main{max-width:1000px;margin:24px auto;padding:0 14px}
-.panel{background:#fff;border:1px solid #dce3eb;border-radius:14px;padding:20px}
-.upload{display:block;border:2px dashed #b9c7d8;border-radius:12px;padding:26px 14px;text-align:center;cursor:pointer;background:#fafcff}
-.upload strong{display:block;font-size:16px;margin-bottom:7px}
-.upload span{font-size:13px;color:#64748b}
-.upload input{display:none}
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:#172235;font-family:Arial,sans-serif}
+header{background:#fff;border-bottom:1px solid #dce4ee;padding:20px}header h1{font-size:22px;margin:0}header p{font-size:14px;color:#64748b;margin:7px 0 0}
+main{max-width:1000px;margin:24px auto;padding:0 14px}.panel{background:#fff;border:1px solid #dce4ee;border-radius:14px;padding:20px}
+.upload{display:block;border:2px dashed #b9c7d8;border-radius:12px;padding:28px 14px;text-align:center;cursor:pointer;background:#fafcff}
+.upload strong{display:block;font-size:16px;margin-bottom:7px}.upload span{font-size:13px;color:#64748b}.upload input{display:none}
 button{border:0;border-radius:9px;padding:14px 18px;font-weight:bold;font-size:14px;cursor:pointer}
-#process{width:100%;margin-top:15px;background:#1769d2;color:#fff}
-#download{width:100%;margin-top:10px;background:#14804a;color:#fff}
-button:disabled{opacity:.45;cursor:not-allowed}
-#preview{margin-top:20px}
-#preview h2{font-size:16px;margin:0 0 12px}
-canvas{display:block;max-width:100%;height:auto;margin:auto;border-radius:8px}
-#empty{text-align:center;padding:65px 10px;color:#718096;background:#f8fafc;border-radius:10px}
-#status{font-size:13px;line-height:1.6;color:#526174;margin-top:13px;text-align:center}
-.note{font-size:12px;color:#718096;line-height:1.5;margin-top:16px}
+#process{width:100%;margin-top:15px;background:#1769d2;color:#fff}#download{width:100%;margin-top:10px;background:#14804a;color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}#preview{margin-top:20px}#preview h2{font-size:16px;margin:0 0 12px}
+canvas{display:block;max-width:100%;height:auto;margin:auto;border-radius:8px}#empty{text-align:center;padding:65px 10px;color:#718096;background:#f8fafc;border-radius:10px}
+#status{font-size:13px;line-height:1.6;color:#526174;margin-top:13px;text-align:center}.note{font-size:12px;color:#718096;line-height:1.5;margin-top:16px}
 @media(min-width:750px){.panel{padding:24px}.upload{padding:34px}}
 </style>
 </head>
 <body>
-<header>
-<h1>PENJERNIH DOKUMEN</h1>
-<p>Perjelas foto dokumen untuk dicetak ulang.</p>
-</header>
-<main>
-<section class="panel">
-<label class="upload" for="file">
-<strong>PILIH FOTO DOKUMEN</strong>
-<span>Klik di sini untuk mengambil gambar JPG, PNG, atau foto dari perangkat</span>
-<input id="file" type="file" accept="image/*">
-</label>
-<button id="process" disabled>PROSES OTOMATIS</button>
-<button id="download" disabled>SIMPAN JPG</button>
+<header><h1>PENJERNIH DOKUMEN</h1><p>Membersihkan latar kertas dan memperjelas tulisan pada foto dokumen.</p></header>
+<main><section class="panel">
+<label class="upload" for="file"><strong>PILIH FOTO DOKUMEN</strong><span>Pilih foto JPG, PNG, atau gambar dari perangkat</span><input id="file" type="file" accept="image/*"></label>
+<button id="process" disabled>PROSES OTOMATIS</button><button id="download" disabled>SIMPAN JPG</button>
 <div id="status">Belum ada foto yang dipilih.</div>
-<div id="preview">
-<h2>PRATINJAU HASIL</h2>
-<div id="empty">Hasil dokumen akan muncul di sini.</div>
-<canvas id="canvas" hidden></canvas>
-</div>
-<p class="note">Pemrosesan berjalan langsung di browser dan foto tidak dikirim ke server. Pembesaran 2× menggunakan interpolasi, bukan AI pembuat detail baru. Periksa kembali angka dan tulisan penting sebelum mencetak.</p>
-</section>
-</main>
+<div id="preview"><h2>PRATINJAU HASIL</h2><div id="empty">Hasil dokumen akan muncul di sini.</div><canvas id="canvas" hidden></canvas></div>
+<p class="note">Pemrosesan berlangsung di perangkat; foto tidak dikirim ke server. Hasil dioptimalkan untuk keterbacaan dokumen. Periksa angka dan tulisan penting sebelum dicetak.</p>
+</section></main>
 <script>
-const $=id=>document.getElementById(id);
-const canvas=$('canvas');
-const ctx=canvas.getContext('2d',{willReadFrequently:true});
-let image=null;
-let baseName='dokumen';
-let ready=false;
-
+const $=id=>document.getElementById(id), canvas=$('canvas'), ctx=canvas.getContext('2d',{willReadFrequently:true});
+let image=null,baseName='dokumen',ready=false;
 $('file').addEventListener('change',()=>{
- const f=$('file').files[0];
- if(!f)return;
+ const f=$('file').files[0];if(!f)return;
  if(!f.type.startsWith('image/')){alert('Pilih file gambar.');return}
- const url=URL.createObjectURL(f);
- const img=new Image();
- img.onload=()=>{
-  image=img;
-  baseName=f.name.replace(/\.[^.]+$/,'')||'dokumen';
-  $('process').disabled=false;
-  $('download').disabled=true;
-  ready=false;
-  $('empty').hidden=false;
-  canvas.hidden=true;
-  $('status').textContent='Foto berhasil dimuat. Klik PROSES OTOMATIS.';
-  URL.revokeObjectURL(url);
- };
- img.onerror=()=>{alert('Foto tidak dapat dibuka.');URL.revokeObjectURL(url)};
- img.src=url;
+ const url=URL.createObjectURL(f),img=new Image();
+ img.onload=()=>{image=img;baseName=f.name.replace(/\.[^.]+$/,'')||'dokumen';$('process').disabled=false;$('download').disabled=true;ready=false;$('empty').hidden=false;canvas.hidden=true;$('status').textContent='Foto dimuat. Tekan PROSES OTOMATIS.';URL.revokeObjectURL(url)};
+ img.onerror=()=>{alert('Foto tidak dapat dibuka.');URL.revokeObjectURL(url)};img.src=url;
 });
 
-function prosesOtomatis(){
- if(!image){alert('Pilih foto dokumen terlebih dahulu.');return}
- $('process').disabled=true;
- $('download').disabled=true;
- $('status').textContent='Sedang membersihkan foto dan mempertajam tulisan...';
- setTimeout(()=>{
-  try{
-   // Batasi sisi terpanjang agar pemrosesan tetap ringan di laptop.
-   const factor=Math.min(1,3200/Math.max(image.naturalWidth,image.naturalHeight));
-   const w=Math.max(1,Math.round(image.naturalWidth*factor));
-   const h=Math.max(1,Math.round(image.naturalHeight*factor));
-   const src=document.createElement('canvas');
-   src.width=w;src.height=h;
-   const s=src.getContext('2d',{willReadFrequently:true});
-   s.drawImage(image,0,0,w,h);
-
-   const original=s.getImageData(0,0,w,h);
-   const pix=original.data;
-
-   // Buat peta pencahayaan kabur untuk mengurangi bayangan pada kertas.
-   const bg=document.createElement('canvas');
-   bg.width=w;bg.height=h;
-   const b=bg.getContext('2d',{willReadFrequently:true});
-   b.filter='blur(18px)';
-   b.drawImage(src,0,0);
-   b.filter='none';
-   const background=b.getImageData(0,0,w,h).data;
-
-   const gray=new Uint8ClampedArray(w*h);
-   for(let i=0,p=0;i<pix.length;i+=4,p++){
-    const y=.299*pix[i]+.587*pix[i+1]+.114*pix[i+2];
-    const light=.299*background[i]+.587*background[i+1]+.114*background[i+2];
-    // Ratakan pencahayaan, naikkan putih kertas, pertahankan tinta gelap.
-    let v=y*242/Math.max(65,light);
-    v=Math.max(0,Math.min(255,v));
-    // Kurva kontras otomatis yang lembut.
-    v=(v-128)*1.30+139;
-    gray[p]=Math.max(0,Math.min(255,v));
-   }
-
-   // Unsharp mask dua tahap: mempertegas tepi huruf tanpa terlalu mengangkat tekstur kertas.
-   const blurCanvas=document.createElement('canvas');
-   blurCanvas.width=w;blurCanvas.height=h;
-   const bc=blurCanvas.getContext('2d',{willReadFrequently:true});
-   const grayCanvas=document.createElement('canvas');
-   grayCanvas.width=w;grayCanvas.height=h;
-   const gc=grayCanvas.getContext('2d');
-   const grayImage=gc.createImageData(w,h);
-   for(let p=0,i=0;p<gray.length;p++,i+=4){
-    grayImage.data[i]=gray[p];grayImage.data[i+1]=gray[p];grayImage.data[i+2]=gray[p];grayImage.data[i+3]=255;
-   }
-   gc.putImageData(grayImage,0,0);
-   bc.filter='blur(1.15px)';
-   bc.drawImage(grayCanvas,0,0);
-   bc.filter='none';
-   const soft=bc.getImageData(0,0,w,h).data;
-   const sharpen=new Uint8ClampedArray(w*h);
-   for(let p=0,i=0;p<gray.length;p++,i+=4){
-    const c=gray[p];
-    const low=soft[i];
-    const edge=c-low;
-    // Abaikan perubahan sangat kecil agar bintik kertas tidak ikut dipertajam.
-    const detail=Math.abs(edge)<3?0:edge;
-    const v=c+detail*2.15;
-    sharpen[p]=Math.max(0,Math.min(255,Math.round(v)));
-   }
-
-   const out=s.createImageData(w,h);
-   for(let p=0,i=0;p<sharpen.length;p++,i+=4){
-    const v=sharpen[p];
-    out.data[i]=v;out.data[i+1]=v;out.data[i+2]=v;out.data[i+3]=255;
-   }
-   s.putImageData(out,0,0);
-
-   // Simpan hasil dua kali ukuran piksel olahan.
-   canvas.width=w*2;canvas.height=h*2;
-   ctx.imageSmoothingEnabled=true;
-   ctx.imageSmoothingQuality='high';
-   ctx.drawImage(src,0,0,canvas.width,canvas.height);
-   canvas.hidden=false;
-   $('empty').hidden=true;
-   ready=true;
-   $('download').disabled=false;
-   $('status').textContent='Selesai. Ukuran JPG: '+canvas.width+' × '+canvas.height+' piksel.';
-  }catch(err){
-   console.error(err);
-   $('status').textContent='Gagal memproses foto. Coba foto dengan ukuran lebih kecil.';
-   alert('Pemrosesan gagal. Coba gunakan foto yang ukurannya lebih kecil.');
-  }finally{
-   $('process').disabled=false;
-  }
- },40);
+// CLAHE sederhana: peningkatan kontras lokal per petak dengan interpolasi antarpeta.
+function buatPetaCLAHE(gray,w,h,tileSize=128){
+ const cols=Math.ceil(w/tileSize),rows=Math.ceil(h/tileSize),maps=new Array(cols*rows),clipLimit=2.2;
+ for(let ty=0;ty<rows;ty++)for(let tx=0;tx<cols;tx++){
+  const x0=tx*tileSize,y0=ty*tileSize,x1=Math.min(w,x0+tileSize),y1=Math.min(h,y0+tileSize),hist=new Uint32Array(256),count=(x1-x0)*(y1-y0);
+  for(let y=y0;y<y1;y++){let p=y*w+x0;for(let x=x0;x<x1;x++,p++)hist[gray[p]]++}
+  const limit=Math.max(2,Math.floor(clipLimit*count/256));let excess=0;
+  for(let i=0;i<256;i++)if(hist[i]>limit){excess+=hist[i]-limit;hist[i]=limit}
+  const each=Math.floor(excess/256),remain=excess-each*256;
+  for(let i=0;i<256;i++)hist[i]+=each;
+  for(let i=0;i<remain;i++)hist[Math.floor(i*256/remain)]++;
+  const map=new Uint8Array(256);let sum=0;
+  for(let i=0;i<256;i++){sum+=hist[i];map[i]=Math.max(0,Math.min(255,Math.round(sum*255/count)))}
+  maps[ty*cols+tx]=map;
+ }
+ return {maps,cols,rows,tileSize};
 }
-
+function claheValue(v,x,y,info){
+ const {maps,cols,rows,tileSize}=info;
+ const gx=x/tileSize-.5,gy=y/tileSize-.5,x0=Math.max(0,Math.floor(gx)),y0=Math.max(0,Math.floor(gy)),x1=Math.min(cols-1,x0+1),y1=Math.min(rows-1,y0+1);
+ const fx=Math.max(0,Math.min(1,gx-x0)),fy=Math.max(0,Math.min(1,gy-y0));
+ const a=maps[y0*cols+x0][v],b=maps[y0*cols+x1][v],c=maps[y1*cols+x0][v],d=maps[y1*cols+x1][v];
+ return (a*(1-fx)+b*fx)*(1-fy)+(c*(1-fx)+d*fx)*fy;
+}
+function prosesOtomatis(){
+ if(!image)return;
+ $('process').disabled=true;$('download').disabled=true;$('status').textContent='Memproses foto: meratakan cahaya, memperjelas kontras lokal, dan mempertajam tepi huruf...';
+ setTimeout(()=>{
+ try{
+  const scale=Math.min(1,2800/Math.max(image.naturalWidth,image.naturalHeight)),w=Math.max(1,Math.round(image.naturalWidth*scale)),h=Math.max(1,Math.round(image.naturalHeight*scale));
+  const work=document.createElement('canvas');work.width=w;work.height=h;const wc=work.getContext('2d',{willReadFrequently:true});wc.drawImage(image,0,0,w,h);
+  const rgba=wc.getImageData(0,0,w,h).data,gray=new Uint8Array(w*h);
+  // Ubah ke luminans dan koreksi warna kertas secara natural.
+  for(let p=0,i=0;p<gray.length;p++,i+=4)gray[p]=Math.round(.213*rgba[i]+.715*rgba[i+1]+.072*rgba[i+2]);
+  // Peta cahaya skala kecil untuk mengurangi bayangan/gelap tidak merata.
+  const small=document.createElement('canvas'),sw=Math.max(1,Math.ceil(w/48)),sh=Math.max(1,Math.ceil(h/48));small.width=sw;small.height=sh;
+  const sc=small.getContext('2d',{willReadFrequently:true});sc.drawImage(work,0,0,sw,sh);
+  const lightData=sc.getImageData(0,0,sw,sh).data,light=new Uint8Array(sw*sh);
+  for(let p=0,i=0;p<light.length;p++,i+=4)light[p]=Math.round(.213*lightData[i]+.715*lightData[i+1]+.072*lightData[i+2]);
+  const corrected=new Uint8Array(w*h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const p=y*w+x,lx=Math.min(sw-1,Math.floor(x/48)),ly=Math.min(sh-1,Math.floor(y/48)),illum=Math.max(55,light[ly*sw+lx]);
+   // Kompensasi bayangan dibatasi agar warna tinta tidak menjadi terlalu keras.
+   corrected[p]=Math.max(0,Math.min(255,Math.round(gray[p]*Math.min(1.28,220/illum))));
+  }
+  const maps=buatPetaCLAHE(corrected,w,h,128),enhanced=new Uint8Array(w*h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const p=y*w+x,v=claheValue(corrected[p],x,y,maps);
+   // Kurva ringan: latar mendekati putih, tinta tetap gelap.
+   enhanced[p]=Math.max(0,Math.min(255,Math.round((v-128)*1.12+139)));
+  }
+  // Unsharp mask: hanya mempertegas detail tepi, bukan seluruh noise.
+  const grayCanvas=document.createElement('canvas');grayCanvas.width=w;grayCanvas.height=h;const gc=grayCanvas.getContext('2d');
+  const gi=gc.createImageData(w,h);for(let p=0,i=0;p<enhanced.length;p++,i+=4){gi.data[i]=gi.data[i+1]=gi.data[i+2]=enhanced[p];gi.data[i+3]=255}gc.putImageData(gi,0,0);
+  const blur=document.createElement('canvas');blur.width=w;blur.height=h;const bc=blur.getContext('2d',{willReadFrequently:true});bc.filter='blur(1px)';bc.drawImage(grayCanvas,0,0);bc.filter='none';
+  const soft=bc.getImageData(0,0,w,h).data,out=ctx.createImageData(w*2,h*2);
+  // Bentuk hasil pada ukuran kerja, lalu pembesaran berkualitas tinggi.
+  const finalCanvas=document.createElement('canvas');finalCanvas.width=w;finalCanvas.height=h;const fc=finalCanvas.getContext('2d');
+  const fi=fc.createImageData(w,h);
+  for(let p=0,i=0;p<enhanced.length;p++,i+=4){
+   const edge=enhanced[p]-soft[i],detail=Math.abs(edge)<2?0:edge;
+   const v=Math.max(0,Math.min(255,Math.round(enhanced[p]+detail*1.65)));
+   fi.data[i]=fi.data[i+1]=fi.data[i+2]=v;fi.data[i+3]=255;
+  }
+  fc.putImageData(fi,0,0);
+  canvas.width=w*2;canvas.height=h*2;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(finalCanvas,0,0,canvas.width,canvas.height);
+  canvas.hidden=false;$('empty').hidden=true;ready=true;$('download').disabled=false;
+  $('status').textContent='Selesai. Hasil '+canvas.width+' × '+canvas.height+' piksel. Silakan periksa pratinjau.';
+ }catch(err){console.error(err);$('status').textContent='Pemrosesan gagal. Coba foto yang lebih kecil atau lebih jelas.';alert('Gagal memproses foto. Coba gunakan foto dengan ukuran lebih kecil.')}
+ finally{$('process').disabled=false}
+ },30);
+}
 $('process').addEventListener('click',prosesOtomatis);
-
 $('download').addEventListener('click',()=>{
  if(!ready)return;
- canvas.toBlob(blob=>{
-  if(!blob){alert('Gagal membuat JPG.');return}
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');
-  a.href=url;a.download=baseName+'_JERNIH.jpg';
-  document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),1500);
- },'image/jpeg',0.97);
+ canvas.toBlob(blob=>{if(!blob){alert('Gagal membuat JPG.');return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=baseName+'_JERNIH.jpg';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)},'image/jpeg',.98);
 });
 </script>
-</body>
-</html>
+</body></html>
