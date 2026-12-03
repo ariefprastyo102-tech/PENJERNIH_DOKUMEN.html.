@@ -88,7 +88,9 @@ function prosesOtomatis(){
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
    const p=y*w+x,v=claheValue(corrected[p],x,y,maps);
    // Kurva ringan: latar mendekati putih, tinta tetap gelap.
-   const contrast=Math.max(0,Math.min(255,Math.round((v-128)*1.12+139)));\n   // Putihkan warna kertas: bayangan/abu-abu terang didorong ke putih, tinta gelap tetap terbaca.\n   enhanced[p]=contrast<=100?Math.round(contrast*.65):Math.max(0,Math.min(255,Math.round(65+(contrast-100)*2.05)));
+   const contrast=Math.max(0,Math.min(255,Math.round((v-128)*1.12+139)));
+   // Putihkan warna kertas: bayangan/abu-abu terang didorong ke putih, tinta gelap tetap terbaca.
+   enhanced[p]=contrast<=100?Math.round(contrast*.65):Math.max(0,Math.min(255,Math.round(65+(contrast-100)*2.05)));
   }
   // Unsharp mask: hanya mempertegas detail tepi, bukan seluruh noise.
   const grayCanvas=document.createElement('canvas');grayCanvas.width=w;grayCanvas.height=h;const gc=grayCanvas.getContext('2d');
