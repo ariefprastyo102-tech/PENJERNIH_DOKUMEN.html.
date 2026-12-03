@@ -1,1 +1,314 @@
 
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PENJERNIH DOKUMEN</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f4f8;color:#182334;font-family:Arial}
+header{background:white;padding:20px;border-bottom:1px solid #ddd}
+header h2{margin:0}
+header p{color:#64748b;margin-bottom:0}
+main{max-width:1100px;margin:20px auto;padding:12px;display:grid;grid-template-columns:320px 1fr;gap:16px}
+.panel{background:white;padding:18px;border-radius:12px;border:1px solid #ddd}
+h3{margin-top:0}
+label{display:block;font-weight:bold;margin:15px 0 7px}
+input,select{width:100%}
+input[type=range]{cursor:pointer}
+select{padding:10px;border:1px solid #ccc;border-radius:7px}
+button{padding:12px;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
+.primary{width:100%;background:#1769d2;color:white;margin-top:20px}
+.secondary{background:#e8edf5;color:#26364b;flex:1}
+.actions{display:flex;gap:8px;margin-top:10px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.preview{background:white;padding:18px;border-radius:12px;border:1px solid #ddd;min-width:0}
+canvas{max-width:100%;height:auto;display:block;margin:auto}
+#empty{text-align:center;padding:100px 10px;color:#718096}
+.status{font-size:13px;color:#64748b;margin-top:15px;line-height:1.6}
+.value{float:right;color:#64748b;font-weight:normal}
+@media(max-width:700px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+<h2>PENJERNIH DOKUMEN</h2>
+<p>Perjelas tulisan kecil dan siapkan gambar untuk dicetak ulang.</p>
+</header>
+
+<main>
+<section class="panel">
+<h3>MASUKKAN FOTO</h3>
+<input type="file" id="file" accept="image/*">
+
+<h3 style="margin-top:25px">PENGATURAN</h3>
+
+<label>Mode Dokumen</label>
+<select id="mode">
+<option value="color">Warna Asli</option>
+<option value="gray" selected>Hitam Putih Lembut</option>
+<option value="bw">Hitam Putih Tegas</option>
+</select>
+
+<label>Kontras <span class="value" id="contrastV">30</span></label>
+<input type="range" id="contrast" min="0" max="100" value="30">
+
+<label>Putihkan Kertas <span class="value" id="whiteV">22</span></label>
+<input type="range" id="white" min="0" max="100" value="22">
+
+<label>Ketajaman Tulisan <span class="value" id="sharpV">45</span></label>
+<input type="range" id="sharp" min="0" max="100" value="45">
+
+<label>Perbesar Resolusi <span class="value" id="scaleV">2x</span></label>
+<input type="range" id="scale" min="1" max="3" value="2">
+
+<label>Ambang Hitam Putih <span class="value" id="thresholdV">170</span></label>
+<input type="range" id="threshold" min="80" max="230" value="170">
+
+<button class="primary" id="process">JERNIHKAN DOKUMEN</button>
+
+<div class="actions">
+<button class="secondary" id="reset">RESET</button>
+<button class="secondary" id="download" disabled>SIMPAN JPG</button>
+</div>
+
+<div class="status" id="status">Belum ada foto.</div>
+</section>
+
+<section class="preview">
+<h3>HASIL JERNIH</h3>
+<div id="empty">Pilih foto untuk melihat hasil.</div>
+<canvas id="canvas" hidden></canvas>
+<div class="status">
+Periksa kembali angka dan tulisan penting sebelum mencetak. Pembesaran tidak dapat mengembalikan detail yang tidak tertangkap kamera.
+</div>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const canvas=$('canvas');
+const ctx=canvas.getContext('2d',{willReadFrequently:true});
+let source=null;
+let nama='dokumen';
+let selesai=false;
+
+const slider=['contrast','white','sharp','scale','threshold'];
+
+slider.forEach(id=>{
+$(id).addEventListener('input',()=>{
+$(id+'V').textContent=id==='scale'?$(id).value+'x':$(id).value;
+});
+});
+
+$('file').addEventListener('change',()=>{
+const f=$('file').files[0];
+if(!f)return;
+
+if(!f.type.startsWith('image/')){
+alert('Pilih file gambar.');
+return;
+}
+
+const url=URL.createObjectURL(f);
+const img=new Image();
+
+img.onload=()=>{
+source=img;
+nama=f.name.replace(/\.[^.]+$/,'')||'dokumen';
+
+$('empty').hidden=true;
+canvas.hidden=false;
+canvas.width=img.naturalWidth;
+canvas.height=img.naturalHeight;
+ctx.drawImage(img,0,0);
+
+$('status').textContent=
+`Foto dimuat: ${img.naturalWidth} x ${img.naturalHeight}.`;
+
+selesai=false;
+$('download').disabled=true;
+URL.revokeObjectURL(url);
+};
+
+img.onerror=()=>alert('Foto tidak dapat dibuka.');
+img.src=url;
+});
+
+function batas(v){
+return Math.max(0,Math.min(255,v));
+}
+
+function jernihkan(){
+
+if(!source){
+alert('Masukkan foto terlebih dahulu.');
+return;
+}
+
+const w=source.naturalWidth;
+const h=source.naturalHeight;
+
+const temp=document.createElement('canvas');
+temp.width=w;
+temp.height=h;
+
+const t=temp.getContext('2d',{willReadFrequently:true});
+t.drawImage(source,0,0);
+
+const im=t.getImageData(0,0,w,h);
+const d=im.data;
+
+const mode=$('mode').value;
+const kontras=Number($('contrast').value);
+const putih=Number($('white').value)/100;
+const threshold=Number($('threshold').value);
+
+const factor=(259*(kontras+255))/(255*(259-kontras));
+
+for(let i=0;i<d.length;i+=4){
+
+let r=d[i];
+let g=d[i+1];
+let b=d[i+2];
+
+if(mode!=='color'){
+const y=.299*r+.587*g+.114*b;
+r=g=b=y;
+}
+
+const y=.299*r+.587*g+.114*b;
+const lift=putih*Math.max(0,(y-65)/190)*65;
+
+r=batas(factor*(r-128)+128+lift);
+g=batas(factor*(g-128)+128+lift);
+b=batas(factor*(b-128)+128+lift);
+
+if(mode==='bw'){
+const v=(.299*r+.587*g+.114*b)>=threshold?255:0;
+r=g=b=v;
+}
+
+d[i]=r;
+d[i+1]=g;
+d[i+2]=b;
+}
+
+t.putImageData(im,0,0);
+
+// PENAJAMAN TULISAN
+const tajam=Number($('sharp').value)/100;
+
+if(tajam>0 && mode!=='bw'){
+
+const src=t.getImageData(0,0,w,h);
+const sd=src.data;
+const out=t.createImageData(w,h);
+const od=out.data;
+
+for(let y=0;y<h;y++){
+for(let x=0;x<w;x++){
+
+const p=(y*w+x)*4;
+
+for(let c=0;c<3;c++){
+
+const center=sd[p+c];
+let sum=0;
+
+for(let yy=-1;yy<=1;yy++){
+for(let xx=-1;xx<=1;xx++){
+
+const nx=Math.max(0,Math.min(w-1,x+xx));
+const ny=Math.max(0,Math.min(h-1,y+yy));
+
+sum+=sd[(ny*w+nx)*4+c];
+}
+}
+
+const blur=sum/9;
+od[p+c]=batas(center+(center-blur)*tajam*2.4);
+}
+
+od[p+3]=255;
+}
+}
+
+t.putImageData(out,0,0);
+}
+
+// PEMBESARAN
+const scale=Number($('scale').value);
+
+canvas.width=w*scale;
+canvas.height=h*scale;
+
+ctx.imageSmoothingEnabled=true;
+ctx.imageSmoothingQuality='high';
+
+ctx.drawImage(temp,0,0,canvas.width,canvas.height);
+
+selesai=true;
+$('download').disabled=false;
+
+$('status').textContent=
+`SELESAI: ${canvas.width} x ${canvas.height} piksel.`;
+}
+
+$('process').addEventListener('click',jernihkan);
+
+// SIMPAN JPG
+$('download').addEventListener('click',()=>{
+
+if(!selesai)return;
+
+canvas.toBlob(blob=>{
+
+if(!blob){
+alert('Gagal membuat JPG.');
+return;
+}
+
+const a=document.createElement('a');
+const url=URL.createObjectURL(blob);
+
+a.href=url;
+a.download=nama+'_JERNIH.jpg';
+a.click();
+
+setTimeout(()=>URL.revokeObjectURL(url),1500);
+
+},'image/jpeg',0.96);
+
+});
+
+// RESET
+$('reset').addEventListener('click',()=>{
+
+$('contrast').value=30;
+$('white').value=22;
+$('sharp').value=45;
+$('scale').value=2;
+$('threshold').value=170;
+$('mode').value='gray';
+
+slider.forEach(id=>{
+$(id+'V').textContent=id==='scale'?'2x':$(id).value;
+});
+
+if(source){
+canvas.width=source.naturalWidth;
+canvas.height=source.naturalHeight;
+ctx.drawImage(source,0,0);
+selesai=false;
+$('download').disabled=true;
+$('status').textContent='Pengaturan direset.';
+}
+});
+
+</script>
+</body>
+</html>
+
