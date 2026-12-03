@@ -94,7 +94,7 @@ function prosesOtomatis(){
   const grayCanvas=document.createElement('canvas');grayCanvas.width=w;grayCanvas.height=h;const gc=grayCanvas.getContext('2d');
   const gi=gc.createImageData(w,h);for(let p=0,i=0;p<enhanced.length;p++,i+=4){gi.data[i]=gi.data[i+1]=gi.data[i+2]=enhanced[p];gi.data[i+3]=255}gc.putImageData(gi,0,0);
   const blur=document.createElement('canvas');blur.width=w;blur.height=h;const bc=blur.getContext('2d',{willReadFrequently:true});bc.filter='blur(1px)';bc.drawImage(grayCanvas,0,0);bc.filter='none';
-  const soft=bc.getImageData(0,0,w,h).data,out=ctx.createImageData(w*2,h*2);
+  const soft=bc.getImageData(0,0,w,h).data;
   // Bentuk hasil pada ukuran kerja, lalu pembesaran berkualitas tinggi.
   const finalCanvas=document.createElement('canvas');finalCanvas.width=w;finalCanvas.height=h;const fc=finalCanvas.getContext('2d');
   const fi=fc.createImageData(w,h);
