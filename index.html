@@ -122,18 +122,31 @@ function prosesOtomatis(){
     gray[p]=Math.max(0,Math.min(255,v));
    }
 
-   // Penajaman ringan berbasis tetangga, agar tepi huruf lebih tegas.
+   // Unsharp mask dua tahap: mempertegas tepi huruf tanpa terlalu mengangkat tekstur kertas.
+   const blurCanvas=document.createElement('canvas');
+   blurCanvas.width=w;blurCanvas.height=h;
+   const bc=blurCanvas.getContext('2d',{willReadFrequently:true});
+   const grayCanvas=document.createElement('canvas');
+   grayCanvas.width=w;grayCanvas.height=h;
+   const gc=grayCanvas.getContext('2d');
+   const grayImage=gc.createImageData(w,h);
+   for(let p=0,i=0;p<gray.length;p++,i+=4){
+    grayImage.data[i]=gray[p];grayImage.data[i+1]=gray[p];grayImage.data[i+2]=gray[p];grayImage.data[i+3]=255;
+   }
+   gc.putImageData(grayImage,0,0);
+   bc.filter='blur(1.15px)';
+   bc.drawImage(grayCanvas,0,0);
+   bc.filter='none';
+   const soft=bc.getImageData(0,0,w,h).data;
    const sharpen=new Uint8ClampedArray(w*h);
-   for(let y=0;y<h;y++){
-    for(let x=0;x<w;x++){
-     const p=y*w+x;
-     const c=gray[p];
-     const l=gray[y*w+Math.max(0,x-1)];
-     const r=gray[y*w+Math.min(w-1,x+1)];
-     const u=gray[Math.max(0,y-1)*w+x];
-     const d=gray[Math.min(h-1,y+1)*w+x];
-     sharpen[p]=Math.max(0,Math.min(255,Math.round(c*1.45-(l+r+u+d)*.1125)));
-    }
+   for(let p=0,i=0;p<gray.length;p++,i+=4){
+    const c=gray[p];
+    const low=soft[i];
+    const edge=c-low;
+    // Abaikan perubahan sangat kecil agar bintik kertas tidak ikut dipertajam.
+    const detail=Math.abs(edge)<3?0:edge;
+    const v=c+detail*2.15;
+    sharpen[p]=Math.max(0,Math.min(255,Math.round(v)));
    }
 
    const out=s.createImageData(w,h);
